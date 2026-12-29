@@ -1,0 +1,36 @@
+name: بناء ونشر ورق إبرا
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: ويندوز (exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run dist
+      - name: فحص التصدير بالنسخة المبنية
+        shell: bash
+        run: |
+          "release/win-unpacked/IBRA WARAQ.exe" --selftest "$(cygpath -w tests/sample.json)" "$(cygpath -w out)" || true
+          ls -l out
+          test -s out/test.pdf && test -s out/test.docx
+      - id: v
+        shell: bash
+        run: echo "ver=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.ver }}
+          name: ورق إبرا ${{ steps.v.outputs.ver }}
+          body_path: NOTES.md
+          files: release/*.exe
+          fail_on_unmatched_files: true

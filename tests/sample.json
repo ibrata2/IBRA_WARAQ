@@ -1,0 +1,109 @@
+{
+ "bk": {
+  "meta": {
+   "title": "ملزمة تجريبية",
+   "subject": "اللغة العربية",
+   "grade": "الصف السادس"
+  },
+  "blocks": [
+   {
+    "id": "b0",
+    "type": "h1",
+    "text": "الفصل الأول: مثال"
+   },
+   {
+    "id": "b1",
+    "type": "tag",
+    "text": "مدرسة الإحياء — للشاعر فلان"
+   },
+   {
+    "id": "p1",
+    "type": "poem",
+    "items": [
+     [
+      "صدر البيت الأول",
+      "عجز البيت الأول"
+     ],
+     [
+      "صدر البيت الثاني",
+      "عجز البيت الثاني"
+     ]
+    ]
+   },
+   {
+    "id": "q",
+    "type": "question",
+    "text": "ما هو السؤال؟"
+   },
+   {
+    "id": "p",
+    "type": "p",
+    "text": "هذا جواب تجريبي للفحص."
+   },
+   {
+    "id": "l",
+    "type": "list",
+    "ordered": true,
+    "items": [
+     "أولاً",
+     "ثانياً"
+    ]
+   },
+   {
+    "id": "t",
+    "type": "table",
+    "head": [
+     "الكلمة",
+     "المعنى"
+    ],
+    "rows": [
+     [
+      "أ",
+      "ب"
+     ]
+    ]
+   }
+  ]
+ },
+ "design": {
+  "theme": "wine",
+  "shape": "bars",
+  "heads": "ribbon",
+  "coverStyle": "geo",
+  "bg": "none",
+  "colors": {},
+  "userFonts": [],
+  "font": "Cairo",
+  "headFont": "Cairo",
+  "size": 14,
+  "cover": true,
+  "closing": true,
+  "decor": true,
+  "watermark": true,
+  "ribbon": false,
+  "showAuthor": true,
+  "headerQr": false,
+  "brand": {
+   "name": "",
+   "handle": "",
+   "logo": "",
+   "footer": "",
+   "footerHandle": "",
+   "ribbon": "",
+   "slogan": "معاً نحو النجاح",
+   "closingText": "",
+   "copyright": "",
+   "qr1": {
+    "label": "",
+    "url": "",
+    "text": ""
+   },
+   "qr2": {
+    "label": "",
+    "url": "",
+    "text": ""
+   }
+  }
+ },
+ "qr": []
+}

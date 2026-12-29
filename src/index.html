@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src https: data: blob: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:">
+<title>ورق إبرا — IBRA WARAQ</title>
+<link rel="stylesheet" href="booklet.css">
+<link rel="stylesheet" href="style.css">
+<script src="../node_modules/mammoth/mammoth.browser.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <img src="../build/icon.png" alt="" class="brand-ic" onerror="this.style.visibility='hidden'">
+      <div><b>ورق إبرا</b><span>IBRA WARAQ</span></div>
+    </div>
+    <nav>
+      <button class="nav on" data-view="new"><i>＋</i>ملزمة جديدة</button>
+      <button class="nav" data-view="editor" id="navEditor" disabled><i>✎</i>المحرر</button>
+      <button class="nav" data-view="library"><i>▤</i>مكتبتي</button>
+      <button class="nav" data-view="settings"><i>⚙</i>الإعدادات</button>
+      <button class="nav" data-view="about"><i>ⓘ</i>حول</button>
+    </nav>
+    <div class="side-foot"><span id="engineBadge" class="badge"></span><small id="ver"></small></div>
+  </aside>
+
+  <main class="main">
+    <!-- ======== ملزمة جديدة ======== -->
+    <section class="view on" id="view-new">
+      <header class="vh"><h1>ملزمة جديدة</h1><p>انطي الملزمة بأي صيغة، والبرنامج يرتبها ويصممها من جديد ويرجعها لك كاملة.</p></header>
+      <div class="new-grid">
+        <div class="card drop" id="drop">
+          <div class="drop-in">
+            <div class="drop-ic">⇪</div>
+            <b>اسحب ملفات الملزمة هنا</b>
+            <span>PDF • وورد • نص • صور • HTML — تكدر تختار أكثر من ملف (مثل صور صفحات الملزمة)</span>
+            <button class="btn primary" id="pickBtn">اختيار ملفات</button>
+          </div>
+          <div class="files" id="fileList"></div>
+        </div>
+        <div class="card opts">
+          <h3>طريقة التنظيم</h3>
+          <label class="radio"><input type="radio" name="mode" value="offline" checked><div><b>بدون إنترنت ★</b><span>يقرأ الملزمة على حاسبتك (حتى المصورة بالموبايل)، يعدل الصفحة المايلة ويزيل الظل، يفهم الأسئلة والقصائد والجداول، يشيل الشعارات والعلامات المائية والإعلانات، ويكتبها من جديد مرتبة بتصميمك</span></div></label>
+          <label class="radio"><input type="radio" name="mode" value="ai"><div><b>ذكي</b><span>يعيد كتابتها وترتيبها بالذكاء الاصطناعي (يصحح الأخطاء ويرتب الأقسام) — يحتاج إنترنت أو Ollama على حاسبتك</span></div></label>
+          <label class="radio"><input type="radio" name="mode" value="quick"><div><b>بدون تغيير</b><span>يحط الصفحات مثل ما هي داخل التصميم الجديد (بدون قراءة)</span></div></label>
+          <div class="off-only">
+            <h3>تنظيف</h3>
+            <label class="chk"><input type="checkbox" id="oAds" checked> حذف صفحات الإعلانات والروابط</label>
+            <div class="row"><label>تخطي صفحات</label><input id="oSkip" placeholder="مثال: 1-2, 15  (صفحات الإعلان أو الغلاف القديم)" dir="auto"></div>
+            <div class="fld"><label class="hint">الأسطر اللي بيها هاي الكلمات تنحذف (كل كلمة بسطر أو بينها فارزة)</label><textarea id="oRemove" rows="3" dir="auto"></textarea></div>
+          </div>
+          <div class="ai-only" style="display:none">
+            <h3>إضافات</h3>
+            <label class="chk"><input type="checkbox" id="oFix" checked> تصحيح الأخطاء الإملائية وأخطاء المسح</label>
+            <label class="chk"><input type="checkbox" id="oSolve"> حل التمارين اللي بدون حل</label>
+            <label class="chk"><input type="checkbox" id="oReview"> أسئلة مراجعة بنهاية كل قسم</label>
+            <label class="chk"><input type="checkbox" id="oSimplify"> تبسيط الشرح لنقاط</label>
+            <label class="chk"><input type="checkbox" id="oSummary"> خلاصة المادة بالنهاية</label>
+            <textarea id="oCustom" rows="2" placeholder="تعليمات إضافية (اختياري) — مثال: رتب الدروس حسب المنهج الجديد"></textarea>
+            <div class="row"><label>قراءة الـ PDF</label>
+              <select id="oRead"><option value="auto">تلقائي</option><option value="images">صور الصفحات (للملازم المصورة)</option><option value="text">النص فقط</option></select>
+            </div>
+          </div>
+          <h3>التصميم</h3>
+          <div class="presets" id="newThemes"></div>
+          <button class="btn primary big" id="startBtn" disabled>ابدأ التنظيم والتصميم</button>
+          <button class="btn ghost" id="blankBtn">ملزمة فارغة أكتبها بنفسي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== المحرر ======== -->
+    <section class="view" id="view-editor">
+      <div class="ed-bar">
+        <input id="edTitle" class="ed-title" placeholder="عنوان الملزمة">
+        <span class="saved" id="savedState"></span>
+        <div class="grow"></div>
+        <button class="btn icon" id="undoBtn" title="تراجع">↶</button>
+        <button class="btn icon" id="redoBtn" title="إعادة">↷</button>
+        <button class="btn icon" id="zoomOut" title="تصغير">−</button>
+        <span id="zoomVal" class="zoomv">80%</span>
+        <button class="btn icon" id="zoomIn" title="تكبير">＋</button>
+        <button class="btn warn" id="doubtBtn" hidden title="كلمات قراءتها مو أكيدة، راجعها وصححها"></button>
+        <button class="btn" id="rawBtn">النص الكامل</button>
+        <button class="btn" id="saveBtn">حفظ بمكتبتي</button>
+        <button class="btn primary" id="exportBtn">تصدير الملفات</button>
+      </div>
+      <div class="ed-body">
+        <div class="pages-wrap" id="pagesWrap"><div class="pages" id="pages"></div></div>
+        <div class="raw" id="raw" hidden>
+          <div class="raw-head"><b>النص الكامل للملزمة</b><span>عدّل بحرية — # عنوان، ## عنوان فرعي، - قائمة، | جدول |، &gt; ملاحظة، Q: سؤال، A: جواب، EX: سؤال =&gt; جواب</span>
+            <button class="btn primary" id="rawApply">تطبيق</button><button class="btn" id="rawClose">إغلاق</button></div>
+          <textarea id="rawText" spellcheck="false"></textarea>
+        </div>
+        <aside class="panel">
+          <div class="tabs">
+            <button class="tab on" data-tab="block">الجزء</button>
+            <button class="tab" data-tab="design">التصميم</button>
+            <button class="tab" data-tab="meta">المعلومات</button>
+            <button class="tab" data-tab="brand">الهوية</button>
+          </div>
+          <div class="tabp on" id="tab-block"><div id="blockEditor"></div></div>
+          <div class="tabp" id="tab-design"></div>
+          <div class="tabp" id="tab-meta"></div>
+          <div class="tabp" id="tab-brand"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======== مكتبتي ======== -->
+    <section class="view" id="view-library">
+      <header class="vh row-h"><div><h1>مكتبتي</h1><p>كل الملازم اللي سويتها محفوظة هنا — افتح أي وحدة وعدلها أو صدّرها من جديد.</p></div>
+        <button class="btn" id="importProj">فتح ملف مشروع</button></header>
+      <input class="search" id="libSearch" placeholder="بحث بالعنوان أو المادة…">
+      <div class="lib" id="lib"></div>
+    </section>
+
+    <!-- ======== الإعدادات ======== -->
+    <section class="view" id="view-settings">
+      <header class="vh"><h1>الإعدادات</h1></header>
+      <div class="set-grid">
+        <div class="card">
+          <h3>محرك الذكاء الاصطناعي</h3>
+          <div class="row"><label>المحرك</label>
+            <select id="sProvider">
+              <option value="free">مجاني بدون مفتاح (للنصوص)</option>
+              <option value="gemini">Gemini — مجاني بمفتاح (يقرأ الملازم المصورة) ★</option>
+              <option value="openrouter">OpenRouter — نماذج مجانية</option>
+              <option value="groq">Groq — سريع ومجاني</option>
+              <option value="openai">OpenAI</option>
+              <option value="ollama">Ollama — ذكاء على حاسبتك بدون إنترنت</option>
+              <option value="custom">خادم آخر متوافق مع OpenAI</option>
+            </select></div>
+          <p class="hint" id="sHint"></p>
+          <div class="row" id="rowKey"><label>المفتاح</label><input id="sKey" type="password" placeholder="الصق المفتاح هنا"><button class="btn" id="getKey">احصل على مفتاح</button></div>
+          <div class="row" id="rowModel"><label>النموذج</label><input id="sModel" placeholder="اتركه فارغ للافتراضي" list="modelList"><datalist id="modelList"></datalist><button class="btn" id="fetchModels">جلب النماذج</button></div>
+          <div class="row" id="rowBase"><label>عنوان الخادم</label><input id="sBase" placeholder="https://.../v1" dir="ltr"></div>
+          <div class="row"><button class="btn primary" id="testAi">تجربة المحرك</button><span id="testRes" class="hint"></span></div>
+          <div class="howto">
+            <b>تفعيل Gemini المجاني بخطوتين:</b>
+            <ol><li>اضغط «احصل على مفتاح» وسجل دخول بحساب كوكل، واضغط Create API key.</li><li>انسخ المفتاح والصقه هنا. خلص! 🎉</li></ol>
+          </div>
+        </div>
+        <div class="card">
+          <h3>هوية القناة الافتراضية</h3>
+          <p class="hint">تنطبق على كل ملزمة جديدة (وتكدر تغيرها لكل ملزمة من تبويب «الهوية» بالمحرر).</p>
+          <div id="brandDefaults"></div>
+        </div>
+        <div class="card">
+          <h3>المظهر</h3>
+          <div class="row"><label>شكل البرنامج</label><select id="sAppTheme"><option value="light">فاتح</option><option value="dark">داكن</option><option value="system">حسب الويندوز</option></select></div>
+          <div class="row"><label>مكان الحفظ</label><input id="sOut" readonly placeholder="يسأل كل مرة"><button class="btn" id="pickOut">تغيير</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== حول ======== -->
+    <section class="view" id="view-about">
+      <div class="about card">
+        <img src="../build/icon.png" alt="" class="about-ic" onerror="this.style.display='none'">
+        <h1>ورق إبرا</h1><div class="muted" dir="ltr">IBRA WARAQ</div>
+        <p class="lead">برنامج يستلم أي ملزمة دراسية (PDF، وورد، نص، صور…)، يعيد تنظيمها وترتيبها وتصحيحها، ويصممها من جديد بشكل احترافي، ويرجعها لك كاملة بنفس الصيغة اللي استلمها أو بأي صيغة تريدها.</p>
+        <div class="dev">برمجة وتطوير ابراهيم الخزرجي</div>
+        <div class="links">
+          <button class="lnk" data-url="https://ibraprogram.netlify.app/">🌐 موقع تطبيقاتي<small>ibraprogram.netlify.app</small></button>
+          <button class="lnk" data-url="https://t.me/ibraprogram">✈️ تيليكرام<small>t.me/ibraprogram</small></button>
+          <button class="lnk" data-url="https://www.tiktok.com/@ibraprogram">🎵 تيك توك<small>ibraprogram</small></button>
+        </div>
+        <small class="muted" id="aboutVer"></small>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- نافذة المعالجة -->
+<div class="modal" id="procModal" hidden>
+  <div class="mbox proc">
+    <h2 id="procTitle">جاري التنظيم…</h2>
+    <div class="bar"><i id="procBar"></i></div>
+    <div class="proc-step" id="procStep"></div>
+    <pre class="proc-log" id="procLog" dir="auto"></pre>
+    <div class="mact"><button class="btn" id="procCancel">إيقاف</button></div>
+  </div>
+</div>
+
+<!-- نافذة التصدير -->
+<div class="modal" id="expModal" hidden>
+  <div class="mbox">
+    <h2>تصدير الملزمة</h2>
+    <p class="hint" id="expHint"></p>
+    <div class="fmts" id="fmts"></div>
+    <div class="row"><label>اسم الملف</label><input id="expName"></div>
+    <div class="row"><label>مكان الحفظ</label><input id="expDir" readonly><button class="btn" id="expPick">اختيار</button></div>
+    <div id="expDone"></div>
+    <div class="mact"><button class="btn" id="expClose">إغلاق</button><button class="btn primary" id="expGo">تصدير</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

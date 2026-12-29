@@ -1,0 +1,67 @@
+{
+  "name": "ibra-waraq",
+  "productName": "IBRA WARAQ",
+  "version": "2.0.0",
+  "description": "ورق إبرا - قراءة وتنظيم وتصميم الملازم الدراسية بدون إنترنت",
+  "main": "src/main.js",
+  "author": "Ibrahim Al-Khazraji (IBRAPROGRAM)",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ibrata2/IBRA_WARAQ.git"
+  },
+  "dependencies": {
+    "docx": "^9.16.2",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^4.10.38",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^5.1.1"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^26.18.0"
+  },
+  "homepage": "https://ibraprogram.netlify.app/",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.ibraprogram.waraq",
+    "productName": "IBRA WARAQ",
+    "artifactName": "IBRA-WARAQ-Setup-${version}.${ext}",
+    "asar": false,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "fileAssociations": [
+      {
+        "ext": "waraq",
+        "name": "IBRA WARAQ Project",
+        "role": "Editor"
+      }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "IBRA WARAQ",
+      "language": "1025"
+    }
+  }
+}
