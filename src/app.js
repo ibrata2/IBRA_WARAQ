@@ -209,7 +209,7 @@ function flagDoubt(md) {
     return h + l.slice(h.length).replace(/[A-Za-z][A-Za-z0-9&$'"]*(?:[ .,][A-Za-z][A-Za-z0-9&$'"]*)*/g, (w) => `==${w}==`);
   }).join('\n');
 }
-const doubtful = () => (proj ? proj.bk.blocks.filter((b) => b.type !== 'image' && /==[^=]*[A-Za-z][^=]*==/.test(blockToMarkup(b))) : []);
+const doubtful = () => (proj ? proj.bk.blocks.filter((b) => b.type !== 'image' && /==(؟|[^=]*[A-Za-z][^=]*)==/.test(blockToMarkup(b))) : []);
 let doubtAt = 0;
 function doubtUI() {
   const n = doubtful().length, b = $('#doubtBtn');
@@ -299,6 +299,7 @@ async function doRender() {
     pages.replaceChildren(...host.childNodes);
     pages.setAttribute('style', host.getAttribute('style'));
     pages.className = 'pages bk-root';
+    pages.dataset.heads = host.dataset.heads;
     applyZoom();
     wrap.scrollTop = top;
     markSel(); doubtUI();

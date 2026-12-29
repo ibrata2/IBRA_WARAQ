@@ -468,7 +468,7 @@ export function pagesToMarkup(pages, opts = {}) {
   const band = (it) => (it.y > it.pageH * 0.925 || it.yb < it.pageH * 0.06) && letters(it.text) < 70 ? Math.round(it.y / it.pageH * 60) : 0;
   const bands = new Map(); pages.forEach((p) => new Set(p.items.filter((i) => i.kind === 'line').map(band)).forEach((b) => b && bands.set(b, (bands.get(b) || 0) + 1)));
   const atBand = (it) => { const b = band(it); return b && (bands.get(b) || 0) + (bands.get(b - 1) || 0) + (bands.get(b + 1) || 0) >= Math.max(2, pages.length * 0.3); };
-  let lastNum = 0, exNo = 0;
+  let lastNum = 0;
   pages.forEach((p, pi) => {
     // صفحة غلاف أو إعلان: بيها أرقام هواتف أو كلام مكتبات ونصها قليل
     const all = p.items.map((i) => i.text || (i.rows || []).flat().join(' ')), joined = west(all.join('\n'));
@@ -563,8 +563,8 @@ export function pagesToMarkup(pages, opts = {}) {
     // 2) فقرات: السطر يكمل اللي قبله فقط إذا اللي قبله واصل للهامش اليسار
     let para = null;
     const flush = () => { if (para) emitPara(para.t); para = null; };
-    // «تمرين ( ٢ )» والرقم ضاع بالقراءة: نكمل الترقيم بالتسلسل
-    const exercise = (x) => { const m = west(x).match(/^(تمرين|التمرين|تمرير|تدريب)\s*[()\[\]\s]*(\d{1,2})?[()\[\]\s]*(.*)$/); if (!m || (!m[2] && !/[()]/.test(x.slice(0, 16)))) return west(x); exNo = m[2] && (+m[2] === exNo + 1 || !exNo) ? +m[2] : exNo + 1; return `تمرين (${exNo}) ${m[3]}`.trim(); };
+    // «تمرين ( ٢ )» والرقم ما انقرى: ما نخمنه، نحط علامة مظللة حتى يكتبه المستخدم
+    const exercise = (x) => { const m = west(x).match(/^(تمرين|التمرين|تمرير|تدريب)\s*[()\[\]\s"]*(\d{1,2})?[()\[\]\s"]*(.*)$/); if (!m || (!m[2] && !/[()]/.test(x.slice(0, 16)))) return west(x); return `تمرين (${m[2] || '==؟=='}) ${m[3]}`.trim(); };
     const emitPara = (raw) => {
       let t = raw.replace(/\s+([:.،؛؟!])/g, '$1').trim(), m;
       const star = MARK.test(t); t = t.replace(MARK, '');
@@ -622,7 +622,6 @@ export function pagesToMarkup(pages, opts = {}) {
         const c = strip2(t), lp = out.slice(-3).find((x) => x);
         // سطر ثاني تحت العنوان مباشرة بين قوسين = تكملة العنوان
         if (prev && L.y - prev.yb < medH * 0.9 && /^# /.test(lp || '') && /^\(/.test(t)) { for (let k = out.length - 1; k >= 0; k--) if (out[k] === lp) { out[k] += ' ' + c; break; } continue; }
-        if (/\(\(|\)\)/.test(t) || huge) exNo = 0;
         push((/\(\(|\)\)/.test(t) || huge || L.y < p.H * 0.14 ? '# ' : '## ') + c.replace(/[:：]$/, '')); continue;
       }
       const full = para && para.last.x0 < left + span * 0.13;

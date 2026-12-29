@@ -1,7 +1,7 @@
 {
   "name": "ibra-waraq",
   "productName": "IBRA WARAQ",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "ورق إبرا - قراءة وتنظيم وتصميم الملازم الدراسية بدون إنترنت",
   "main": "src/main.js",
   "author": "Ibrahim Al-Khazraji (IBRAPROGRAM)",
